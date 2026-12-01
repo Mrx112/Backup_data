@@ -261,31 +261,28 @@ export default function Dashboard() {
         </div>
       </header>
 
-      {/* hero */}
-      <section className={`hero ${heroClass}`}>
-        <div className="hero-top">
-          <div className="status-orb">
-            {status === "success" ? Icon.check : status === "failed" ? Icon.x : Icon.pulse}
+      {/* hero: hanya tampil bila sudah ada laporan backup */}
+      {latest && (
+        <section className={`hero ${heroClass}`}>
+          <div className="hero-top">
+            <div className="status-orb">
+              {status === "success" ? Icon.check : Icon.x}
+            </div>
+            <div className="hero-text">
+              <h2>{heroTitle}</h2>
+              <p>{heroDesc}</p>
+            </div>
           </div>
-          <div className="hero-text">
-            <h2>{heroTitle}</h2>
-            <p>{heroDesc}</p>
+          <div className="hero-meta">
+            <span className="chip chip-ok">{Icon.check}PC Terhubung ke Monitoring</span>
+            <span className="chip">{Icon.pc}{latest.computer}</span>
+            {latest.ip && <span className="chip">{Icon.net}{latest.ip}</span>}
+            <span className="chip">{Icon.clock}{formatDateTime(latest.timestamp)}</span>
+            <span className="chip">{Icon.clock}{timeAgo(latest.timestamp)}</span>
+            <span className="chip">{Icon.size}{formatBytes(latest.size)}</span>
           </div>
-        </div>
-        <div className="hero-meta">
-          {latest && (
-            <>
-              <span className="chip chip-ok">{Icon.check}PC Terhubung ke Monitoring</span>
-              <span className="chip">{Icon.pc}{latest.computer}</span>
-              {latest.ip && <span className="chip">{Icon.net}{latest.ip}</span>}
-              <span className="chip">{Icon.clock}{formatDateTime(latest.timestamp)}</span>
-              <span className="chip">{Icon.clock}{timeAgo(latest.timestamp)}</span>
-              <span className="chip">{Icon.size}{formatBytes(latest.size)}</span>
-            </>
-          )}
-          {!latest && !loading && <span className="chip">{Icon.history}Belum ada PC terhubung</span>}
-        </div>
-      </section>
+        </section>
+      )}
 
       {error && (
         <div className="storage-warn" style={{ marginBottom: 24 }}>
@@ -294,7 +291,7 @@ export default function Dashboard() {
         </div>
       )}
 
-      {!persistent && (
+      {!persistent && latest && (
         <div className="storage-warn" style={{ marginBottom: 24 }}>
           {Icon.warn}
           <span>
@@ -304,54 +301,110 @@ export default function Dashboard() {
         </div>
       )}
 
-      {/* detail grid */}
-      <section className="grid">
-        <div className="card">
-          <div className="card-label">{Icon.pc}Komputer Administrator</div>
-          <div className="card-value">{latest?.computer ?? "—"}</div>
-          <div className="card-sub">Nama perangkat yang menjalankan backup</div>
-        </div>
-
-        <div className="card">
-          <div className="card-label">{Icon.net}Alamat IP Komputer</div>
-          <div className="card-value mono">{latest?.ip || "—"}</div>
-          <div className="card-sub">IP perangkat yang terhubung ke monitoring</div>
-        </div>
-
-        <div className="card">
-          <div className="card-label">{Icon.db}Aplikasi & Database</div>
-          <div className="card-value">FPOS SALON</div>
-          <div className="card-sub">
-            MySQL 5.0 · <code style={{ fontFamily: "var(--mono)" }}>{latest?.database ?? "dbsalon"}</code>
+      {/* tabel keterangan monitoring */}
+      <section className="panel table-panel">
+        <h3>{Icon.pulse}Keterangan Monitoring</h3>
+        {!latest && !loading && (
+          <div className="standby-note">
+            {Icon.clock}
+            Standby — belum ada backup yang dijalankan. Menunggu laporan dari komputer administrator…
           </div>
-        </div>
-
-        <div className="card">
-          <div className="card-label">{Icon.file}Nama File Backup</div>
-          <div className="card-value mono">{latest?.file ?? "—"}</div>
-          <div className="card-sub">{latest ? formatBytes(latest.size) : "Ukuran file backup"}</div>
-        </div>
-
-        <div className="card" style={{ gridColumn: "1 / -1" }}>
-          <div className="card-label">{Icon.folder}Lokasi File Backup (untuk Import & Convert)</div>
-          {latest ? (
-            <>
-              <div className="path-row">
-                <div className="path-box">{latest.path}</div>
-                <button className="copy-btn" onClick={() => copyPath(latest.path)}>
-                  {copied ? Icon.check : Icon.copy}
-                  {copied ? "Tersalin" : "Copy Path"}
-                </button>
-              </div>
-              <div className="card-sub">
-                Buka path ini di File Explorer → import ke MySQL → convert ke Excel.
-              </div>
-            </>
-          ) : (
-            <div className="card-value mono" style={{ color: "var(--text-faint)" }}>
-              Belum ada lokasi backup dilaporkan
-            </div>
-          )}
+        )}
+        <div className="tbl-wrap">
+          <table className="tbl">
+            <thead>
+              <tr>
+                <th>Komponen</th>
+                <th>Status</th>
+                <th>Keterangan</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>{Icon.pc}Aplikasi</td>
+                <td><span className="badge badge-info">Aktif</span></td>
+                <td>FPOS SALON — sistem kasir &amp; data pasien</td>
+              </tr>
+              <tr>
+                <td>{Icon.db}Database</td>
+                <td><span className="badge badge-info">Terdaftar</span></td>
+                <td>{latest?.database ?? "dbsalon"} (MySQL 5.0)</td>
+              </tr>
+              <tr>
+                <td>{Icon.pc}Komputer</td>
+                <td>
+                  {latest ? (
+                    <span className="badge badge-ok">Terhubung</span>
+                  ) : (
+                    <span className="badge badge-wait">Menunggu</span>
+                  )}
+                </td>
+                <td>{latest?.computer ?? "Belum terdeteksi"}</td>
+              </tr>
+              <tr>
+                <td>{Icon.net}Alamat IP</td>
+                <td>
+                  {latest ? (
+                    <span className="badge badge-ok">Terhubung</span>
+                  ) : (
+                    <span className="badge badge-wait">Menunggu</span>
+                  )}
+                </td>
+                <td className="mono">{latest?.ip || "Belum terdeteksi"}</td>
+              </tr>
+              <tr>
+                <td>{Icon.history}Backup Terakhir</td>
+                <td>
+                  {latest ? (
+                    latest.status === "success" ? (
+                      <span className="badge badge-ok">Berhasil</span>
+                    ) : (
+                      <span className="badge badge-bad">Gagal</span>
+                    )
+                  ) : (
+                    <span className="badge badge-wait">Menunggu</span>
+                  )}
+                </td>
+                <td>{latest ? formatDateTime(latest.timestamp) : "Belum ada backup"}</td>
+              </tr>
+              <tr>
+                <td>{Icon.file}Nama File</td>
+                <td>
+                  {latest ? (
+                    <span className="badge badge-ok">Tersimpan</span>
+                  ) : (
+                    <span className="badge badge-wait">Menunggu</span>
+                  )}
+                </td>
+                <td className="mono">
+                  {latest ? `${latest.file} · ${formatBytes(latest.size)}` : "—"}
+                </td>
+              </tr>
+              <tr>
+                <td>{Icon.folder}Lokasi File</td>
+                <td>
+                  {latest ? (
+                    <span className="badge badge-ok">Tersedia</span>
+                  ) : (
+                    <span className="badge badge-wait">Menunggu</span>
+                  )}
+                </td>
+                <td>
+                  {latest ? (
+                    <div className="path-row">
+                      <div className="path-box">{latest.path}</div>
+                      <button className="copy-btn" onClick={() => copyPath(latest.path)}>
+                        {copied ? Icon.check : Icon.copy}
+                        {copied ? "Tersalin" : "Copy"}
+                      </button>
+                    </div>
+                  ) : (
+                    "Belum ada lokasi backup"
+                  )}
+                </td>
+              </tr>
+            </tbody>
+          </table>
         </div>
       </section>
 
