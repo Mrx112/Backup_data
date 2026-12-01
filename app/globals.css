@@ -247,6 +247,14 @@ a {
 
 .chip svg { width: 14px; height: 14px; color: var(--text-dim); }
 
+.chip-ok {
+  color: var(--green);
+  background: var(--green-soft);
+  border-color: rgba(34, 197, 94, 0.35);
+  font-weight: 700;
+}
+.chip-ok svg { color: var(--green); }
+
 /* ---------- Grid ---------- */
 .grid {
   display: grid;

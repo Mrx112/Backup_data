@@ -5,6 +5,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 interface BackupRecord {
   id: string;
   computer: string;
+  ip: string;
   status: "success" | "failed";
   timestamp: string;
   path: string;
@@ -91,6 +92,12 @@ const Icon = {
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
       <rect x="3" y="4" width="18" height="12" rx="2" />
       <path d="M8 20h8M12 16v4" />
+    </svg>
+  ),
+  net: (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+      <circle cx="12" cy="12" r="9" />
+      <path d="M3 12h18M12 3c2.5 2.7 2.5 15.3 0 18M12 3c-2.5 2.7-2.5 15.3 0 18" />
     </svg>
   ),
   folder: (
@@ -268,13 +275,15 @@ export default function Dashboard() {
         <div className="hero-meta">
           {latest && (
             <>
+              <span className="chip chip-ok">{Icon.check}PC Terhubung ke Monitoring</span>
               <span className="chip">{Icon.pc}{latest.computer}</span>
+              {latest.ip && <span className="chip">{Icon.net}{latest.ip}</span>}
               <span className="chip">{Icon.clock}{formatDateTime(latest.timestamp)}</span>
               <span className="chip">{Icon.clock}{timeAgo(latest.timestamp)}</span>
               <span className="chip">{Icon.size}{formatBytes(latest.size)}</span>
             </>
           )}
-          {!latest && !loading && <span className="chip">{Icon.history}Belum ada data</span>}
+          {!latest && !loading && <span className="chip">{Icon.history}Belum ada PC terhubung</span>}
         </div>
       </section>
 
@@ -301,6 +310,12 @@ export default function Dashboard() {
           <div className="card-label">{Icon.pc}Komputer Administrator</div>
           <div className="card-value">{latest?.computer ?? "—"}</div>
           <div className="card-sub">Nama perangkat yang menjalankan backup</div>
+        </div>
+
+        <div className="card">
+          <div className="card-label">{Icon.net}Alamat IP Komputer</div>
+          <div className="card-value mono">{latest?.ip || "—"}</div>
+          <div className="card-sub">IP perangkat yang terhubung ke monitoring</div>
         </div>
 
         <div className="card">
@@ -366,6 +381,7 @@ export default function Dashboard() {
                     <div className="tl-path">{r.path}</div>
                     <div className="tl-tags">
                       <span className="tl-tag">{r.computer}</span>
+                      {r.ip && <span className="tl-tag">{r.ip}</span>}
                       <span className="tl-tag">{formatBytes(r.size)}</span>
                       <span className="tl-tag">{formatDateTime(r.timestamp)}</span>
                     </div>

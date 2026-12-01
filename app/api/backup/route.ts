@@ -65,6 +65,7 @@ export async function POST(req: NextRequest) {
   }
 
   const computer = clampString(body.computer, 120, "UNKNOWN");
+  const ip = clampString(body.ip, 45);
   const path = clampString(body.path, 500);
   const status = normalizeStatus(body.status);
 
@@ -78,6 +79,7 @@ export async function POST(req: NextRequest) {
         ? crypto.randomUUID()
         : `${Date.now()}-${Math.random().toString(36).slice(2)}`,
     computer,
+    ip,
     status,
     timestamp: normalizeTimestamp(body.timestamp),
     path,

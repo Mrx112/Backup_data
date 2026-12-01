@@ -3,6 +3,7 @@ export type BackupStatus = "success" | "failed";
 export interface BackupRecord {
   id: string;
   computer: string;
+  ip: string;
   status: BackupStatus;
   timestamp: string;
   path: string;
